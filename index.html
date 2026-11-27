@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard │ UNiTie TABLEAU</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d10'/%3E%3Crect x='3.5' y='21' width='5' height='8' rx='1' fill='%23ff444f'/%3E%3Crect x='10' y='15' width='5' height='14' rx='1' fill='%23ff444f'/%3E%3Crect x='16.5' y='9' width='5' height='20' rx='1' fill='%23ff444f'/%3E%3Crect x='23' y='3' width='5' height='26' rx='1' fill='%23f2b544'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0b0d10;
+    --panel:#14171c;
+    --panel-2:#1b1f26;
+    --line:#262b33;
+    --text:#e9ecef;
+    --text-dim:#8b93a1;
+    --brand:#ff444f;
+    --brand-dim:#5c2226;
+    --gain:#20c997;
+    --loss:#ff5c5c;
+    --gold:#f2b544;
+    --silver:#c7cdd6;
+    --bronze:#d08a52;
+    --radius:10px;
+    --font-display:'Space Grotesk',sans-serif;
+    --font-body:'Inter',sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  /* ---------- Topbar ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 24px;
+    background:linear-gradient(180deg,#101318,#0e1116);
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand .stepmark{display:flex;align-items:flex-end;gap:3px;height:26px;}
+  .brand .stepmark span{
+    display:block;width:6px;background:var(--brand);border-radius:2px 2px 0 0;
+  }
+  .brand .stepmark span:nth-child(1){height:8px;}
+  .brand .stepmark span:nth-child(2){height:14px;}
+  .brand .stepmark span:nth-child(3){height:20px;}
+  .brand .stepmark span:nth-child(4){height:26px;background:var(--gold);}
+  .brand h1{
+    font-family:var(--font-display);
+    font-size:19px;letter-spacing:0.5px;margin:0;font-weight:700;
+  }
+  .brand p{margin:0;font-size:11.5px;color:var(--text-dim);letter-spacing:0.3px;}
+  .brand-logo{display:block;height:40px;width:auto;max-width:100%;-webkit-user-drag:none;user-select:none;}
+
+  .topbar-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .status-pill{
+    display:flex;align-items:center;gap:7px;
+    font-size:12.5px;font-family:var(--font-mono);
+    padding:6px 12px;border-radius:20px;background:var(--panel-2);
+    border:1px solid var(--line);
+  }
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--loss);}
+  .status-dot.on{background:var(--gain);box-shadow:0 0 8px var(--gain);}
+
+  select, button{
+    font-family:var(--font-body);
+    font-size:13.5px;
+  }
+  #account-select{
+    background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    padding:8px 12px;border-radius:8px;min-width:210px;
+  }
+  .btn{
+    background:var(--brand);color:#fff;border:none;
+    padding:9px 18px;border-radius:8px;font-weight:600;cursor:pointer;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .btn:hover{background:#e23540;}
+  .btn:active{transform:scale(.97);}
+  .btn-ghost{
+    background:transparent;color:var(--text-dim);border:1px solid var(--line);
+  }
+  .btn-ghost:hover{color:var(--text);border-color:#3a4150;}
+
+  /* ---------- Filter bar ---------- */
+  .filter-bar{
+    display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+    padding:14px 24px;background:var(--panel);border-bottom:1px solid var(--line);
+  }
+  .filter-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .filter-label{
+    font-size:11px;text-transform:uppercase;letter-spacing:1px;
+    color:var(--text-dim);font-weight:600;white-space:nowrap;
+  }
+  .steps{display:flex;align-items:flex-end;gap:3px;}
+  .steps button{
+    appearance:none;border:1px solid var(--line);background:var(--panel-2);
+    color:var(--text-dim);cursor:pointer;font-family:var(--font-mono);
+    font-size:11.5px;border-radius:6px 6px 0 0;
+    padding:6px 10px;transition:all .15s ease;
+  }
+  .steps button:nth-child(1){height:26px;}
+  .steps button:nth-child(2){height:30px;}
+  .steps button:nth-child(3){height:34px;}
+  .steps button:nth-child(4){height:38px;}
+  .steps button:nth-child(5){height:42px;}
+  .steps button:nth-child(6){height:46px;}
+  .steps button:nth-child(7){height:50px;}
+  .steps button:nth-child(8){height:54px;}
+  .steps button:hover{color:var(--text);}
+  .steps button.active{
+    background:var(--brand);color:#fff;border-color:var(--brand);
+  }
+
+  .chip{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .chip button{
+    appearance:none;border:1px solid var(--line);background:var(--panel-2);
+    color:var(--text-dim);cursor:pointer;border-radius:20px;
+    padding:6px 14px;font-size:12.5px;font-weight:500;transition:all .15s ease;
+  }
+  .chip button.active{
+    background:var(--brand-dim);color:var(--brand);border-color:var(--brand);
+  }
+
+  .btn-refresh{margin-left:auto;}
+
+  /* ---------- Main ---------- */
+  main{flex:1;padding:22px 24px 40px;max-width:1500px;width:100%;margin:0 auto;}
+
+  .empty-state{
+    text-align:center;padding:100px 20px;color:var(--text-dim);
+  }
+  .empty-state .stepmark-lg span{display:inline-block;width:14px;margin:0 3px;background:var(--line);border-radius:3px 3px 0 0;vertical-align:bottom;}
+  .empty-state .stepmark-lg{margin-bottom:22px;}
+  .empty-state h2{font-family:var(--font-display);color:var(--text);font-size:22px;margin:0 0 8px;}
+  .empty-state p{font-size:14px;margin:0 0 22px;}
+
+  .cards-grid{
+    display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:20px;
+  }
+  @media (max-width:1100px){.cards-grid{grid-template-columns:repeat(3,1fr);}}
+  @media (max-width:640px){.cards-grid{grid-template-columns:repeat(2,1fr);}}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;
+  }
+  .card .label{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px;}
+  .card .value{font-family:var(--font-mono);font-size:22px;font-weight:600;}
+  .card .value.gain{color:var(--gain);}
+  .card .value.loss{color:var(--loss);}
+
+  .charts-grid{
+    display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:20px;
+  }
+  @media (max-width:1000px){.charts-grid{grid-template-columns:1fr;}}
+  .panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;
+  }
+  .panel h3{
+    font-family:var(--font-display);font-size:14.5px;margin:0 0 14px;
+    display:flex;align-items:center;justify-content:space-between;
+    color:var(--text);flex-wrap:wrap;gap:10px;
+  }
+  .panel h3 span{font-size:11px;color:var(--text-dim);font-weight:400;font-family:var(--font-body);}
+  .panel .subtitle{font-size:11px;color:var(--text-dim);margin:-8px 0 12px;}
+  .chart-box{position:relative;height:260px;}
+  .charts-grid-2{
+    display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;
+  }
+  @media (max-width:1000px){.charts-grid-2{grid-template-columns:1fr;}}
+
+  /* ---------- Table ---------- */
+  .table-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+  .table-head-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 18px;border-bottom:1px solid var(--line);
+  }
+  .table-head-row h3{margin:0;font-family:var(--font-display);font-size:14.5px;}
+  .table-wrap{max-height:480px;overflow:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead th{
+    position:sticky;top:0;background:var(--panel-2);color:var(--text-dim);
+    text-align:left;padding:10px 14px;font-size:11px;text-transform:uppercase;
+    letter-spacing:0.5px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  tbody td{
+    padding:10px 14px;border-bottom:1px solid #1c2027;font-family:var(--font-mono);
+    white-space:nowrap;
+  }
+  tbody tr:hover{background:#181c22;}
+  .tag{
+    display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;
+    font-family:var(--font-body);font-weight:600;
+  }
+  .tag.rise{background:#123626;color:var(--gain);}
+  .tag.fall{background:#3a1414;color:var(--loss);}
+  .pl.gain{color:var(--gain);}
+  .pl.loss{color:var(--loss);}
+
+  /* ---------- Rankings page ---------- */
+  .rank-row{
+    display:grid;grid-template-columns:36px 1fr 120px 90px;align-items:center;gap:14px;
+    padding:10px 4px;border-bottom:1px solid #1c2027;
+  }
+  .rank-row:last-child{border-bottom:none;}
+  .rank-badge{
+    width:30px;height:30px;border-radius:50%;background:var(--panel-2);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-mono);font-weight:700;font-size:13px;color:var(--text-dim);
+    border:1px solid var(--line);
+  }
+  .rank-row.medal-1 .rank-badge{background:var(--gold);color:#1a1400;border-color:var(--gold);}
+  .rank-row.medal-2 .rank-badge{background:var(--silver);color:#1a1a1a;border-color:var(--silver);}
+  .rank-row.medal-3 .rank-badge{background:var(--bronze);color:#1a0f00;border-color:var(--bronze);}
+  .rank-badge.date-badge{font-size:10px;letter-spacing:0.3px;}
+  .rank-date{font-weight:600;font-size:13.5px;text-transform:capitalize;}
+  .rank-sub{font-size:11.5px;color:var(--text-dim);font-family:var(--font-mono);margin-top:2px;}
+  .rank-bar-wrap{height:6px;background:#1c2027;border-radius:4px;overflow:hidden;}
+  .rank-bar{height:100%;border-radius:4px;}
+  .rank-value{font-family:var(--font-mono);font-weight:700;font-size:14px;text-align:right;}
+  
+      /* ---------- Bloc "Mois en cours" (Classements) ---------- */
+  .month-hero{position:relative;height:190px;margin-bottom:20px;}
+  .month-hero > *{position:absolute;white-space:nowrap;line-height:1;}
+
+  .mh-tag{left:0;top:9px;transform:translateY(-50%);font-size:12px;font-weight:700;letter-spacing:.5px;font-style:normal;}
+  .mh-tag.gain{color:var(--gain);}
+  .mh-tag.loss{color:var(--loss);}
+  .mh-tag.clickable{cursor:pointer;}
+  .mh-tag.clickable:hover{filter:brightness(1.25);}
+
+  .mh-month{right:10px;top:11px;transform:translateY(-50%);font-family:var(--font-display);font-style:italic;font-weight:700;font-size:20px;color:var(--text-dim);text-transform:capitalize;}
+  .mh-year{right:10px;top:33px;transform:translateY(-50%);font-family:var(--font-display);font-style:italic;font-weight:600;font-size:18px;color:var(--text-dim);}
+
+  .mh-pl-label,.mh-pl-value,.mh-contracts{left:calc(50% - 50px);transform:translate(-50%,-50%);text-align:center;}
+  .mh-pl-label{top:9px;font-size:12px;color:var(--text-dim);font-family:var(--font-display);}
+  .mh-pl-value{top:32px;font-size:26px;font-weight:700;font-family:var(--font-display);}
+  .mh-pl-value.gain{color:var(--gain);}
+  .mh-pl-value.loss{color:var(--loss);}
+  .mh-contracts{top:56px;font-size:10px;font-weight:600;color:var(--text-dim);font-family:var(--font-display);}
+  .mh-contracts b{font-size:15px;margin-left:4px;font-weight:700;}
+
+  /* Graphique des jours : 16 colonnes égales + 1 colonne pour la flèche */
+  .mh-chart{left:0;right:0;top:70px;height:90px;display:grid;grid-template-columns:repeat(16,1fr) 16px;}
+  .mh-day{position:relative;height:90px;}
+  .mh-bar{position:absolute;left:calc(50% - 8px);width:16px;border-radius:2px;}
+  .mh-bar.gain{background:var(--gain);}
+  .mh-bar.loss{background:var(--loss);}
+  .mh-dl{position:absolute;left:0;right:0;bottom:0;height:12px;line-height:12px;text-align:center;font-size:8px;color:var(--text-dim);font-family:var(--font-body);}
+  .mh-day:hover .mh-dl{color:var(--text);}
+  .mh-nav{grid-column:17;grid-row:1;align-self:end;height:12px;padding:0;border:none;background:transparent;color:var(--text-dim);cursor:pointer;font-size:10px;line-height:12px;}
+  .mh-nav:hover{color:var(--text);}
+
+  /* Ligne du bas : R.O.I à gauche, Gains/Perte au milieu, marchés tradés à droite */
+  .mh-roi{left:0;top:177px;transform:translateY(-50%);font-size:10px;font-weight:600;color:var(--text-dim);font-family:var(--font-display);}
+  .mh-roi b{font-size:16px;margin-left:4px;font-weight:700;}
+  .mh-gl{left:calc(50% - 50px);top:177px;transform:translate(-50%,-50%);font-size:10px;color:var(--text-dim);}
+  .mh-markets{right:16px;top:177px;transform:translateY(-50%);display:flex;gap:6px;}
+  .mh-mk{font-size:7.5px;padding:3px 8px;border-radius:20px;background:var(--brand-dim);border:1px solid var(--brand);color:var(--brand);font-weight:600;}
+
+  @media (max-width:640px){
+    .month-hero{height:auto;display:flex;flex-direction:column;align-items:center;gap:8px;}
+    .month-hero > *{position:static;transform:none;}
+    .mh-chart{width:100%;}
+  }
+
+  /* ---------- Classements cliquables ---------- */
+  #ranking-months-list .rank-row{cursor:pointer;border-radius:8px;transition:background .15s ease;}
+  #ranking-months-list .rank-row:hover{background:#181c22;}
+  #ranking-months-list .rank-row.selected{background:#1b1f26;box-shadow:inset 3px 0 0 var(--brand);}
+
+    /* ---------- Compte / solde en haut à droite ---------- */
+  #account-select, #logout-btn, #status-text{display:none !important;}
+  .brand{user-select:none;}
+  .acct-wrap{position:relative;}
+  .acct-btn{display:flex;align-items:baseline;gap:6px;background:transparent;border:none;cursor:pointer;padding:6px 4px;font-family:var(--font-display);color:var(--gold);}
+  .acct-btn.real{color:var(--gain);}
+  .acct-btn .k{font-size:13px;font-weight:500;}
+  .acct-btn .b{font-size:18px;font-weight:700;}
+  .acct-btn i{font-style:normal;font-size:9px;opacity:.8;}
+  .acct-menu{display:none;position:absolute;right:0;top:calc(100% + 8px);min-width:210px;padding:8px;background:#101318;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:100;}
+  .acct-menu.open{display:block;}
+  .acct-item{padding:8px 12px;border-radius:8px;text-align:center;cursor:pointer;font-family:var(--font-display);font-size:15px;font-weight:600;}
+  .acct-item.real{color:var(--gain);}
+  .acct-item.demo{color:var(--gold);}
+  .acct-item:hover{background:#1b1f26;}
+  .acct-item.active{background:#232831;}
+  .acct-logout{margin-top:6px;padding:4px;text-align:center;font-size:11px;color:#a84a52;cursor:pointer;}
+  .acct-logout:hover{color:var(--loss);}
+
+  /* Mode XOF : montants plus longs, on ajuste la taille et la colonne des classements */
+  body.cur-xof .card .value{font-size:17px;}
+  body.cur-xof .rank-row{grid-template-columns:36px 1fr 120px 150px;}
+
+  /* ---------- Log ---------- */
+  #log-box{
+    background:#000;color:#7dd3a0;font-family:var(--font-mono);font-size:11.5px;
+    padding:10px 14px;max-height:110px;overflow-y:auto;border-top:1px solid var(--line);
+  }
+  #log-box div{padding:1px 0;}
+
+  .loader{
+    display:inline-block;width:14px;height:14px;border:2px solid var(--line);
+    border-top-color:var(--brand);border-radius:50%;animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+      <div class="brand">
+    <img class="brand-logo" src="UNiTie-TABLEAU-BRANDINF-LOGO.png" alt="UNiTie TABLEAU">
+  </div>
+  </div>
+    <div class="topbar-right">
+    <div class="acct-wrap" id="acct-wrap" style="display:none;">
+      <button class="acct-btn" id="acct-btn" type="button"><span class="k" id="acct-kind">démo</span><span class="b" id="acct-balance">—</span><i>▾</i></button>
+      <div class="acct-menu" id="acct-menu"></div>
+    </div>
+    <select id="account-select" style="display:none;"></select>
+    <button id="rankings-btn" class="btn btn-ghost" style="display:none;">🏆 Classements</button>
+    <button id="auth-btn" class="btn">Se connecter avec Deriv</button>
+    <button id="logout-btn" class="btn btn-ghost" style="display:none;">Déconnexion</button>
+    <span class="status-dot" id="status-dot"></span>
+    <span id="status-text" style="display:none;"></span>
+  </div>
+</div>
+
+<div id="view-dashboard">
+  <div class="filter-bar" id="filter-bar" style="display:none;">
+    <div class="filter-group">
+      <span class="filter-label">Période</span>
+      <div class="steps" id="range-steps">
+        <button data-range="today">Jour</button>
+        <button data-range="yesterday">Hier</button>
+        <button data-range="7d">7j</button>
+        <button data-range="15d">15j</button>
+        <button data-range="1m" class="active">1 mois</button>
+        <button data-range="3m">3 mois</button>
+        <button data-range="6m">6 mois</button>
+        <button data-range="all">Tout</button>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Marché</span>
+      <div class="chip" id="market-chips">
+        <button data-market="STPRNG" class="active">Step 100</button>
+        <button data-market="STPRNG2" class="active">Step 200</button>
+        <button data-market="STPRNG3" class="active">Step 300</button>
+        <button data-market="STPRNG4" class="active">Step 400</button>
+        <button data-market="STPRNG5" class="active">Step 500</button>
+      </div>
+    </div>
+    <button class="btn btn-ghost btn-refresh" id="refresh-btn">↻ Actualiser</button>
+  </div>
+
+  <main>
+    <div class="empty-state" id="empty-state">
+      <div class="stepmark-lg">
+        <span style="height:16px;"></span><span style="height:26px;"></span><span style="height:36px;"></span><span style="height:46px;background:var(--brand);"></span>
+      </div>
+      <h2>Connectez votre compte Deriv</h2>
+      <p>Autorisez l'accès pour charger l'historique complet de vos trades Step Index et visualiser vos performances.</p>
+      <button class="btn" id="auth-btn-2">Se connecter avec Deriv</button>
+    </div>
+
+    <div id="dashboard" style="display:none;">
+      <div id="partial-load-banner" style="display:none; background:#3a2a10; border:1px solid var(--gold); color:var(--gold); padding:10px 16px; border-radius:8px; margin-bottom:16px; font-size:13px;"></div>
+      <div class="cards-grid" id="cards-grid"></div>
+
+      <div class="charts-grid">
+        <div class="panel">
+          <h3>Courbe de performance cumulée <span id="equity-range-label"></span></h3>
+          <div class="chart-box"><canvas id="chart-equity"></canvas></div>
+        </div>
+        <div class="panel">
+          <h3>Répartition Gains / Pertes</h3>
+          <div class="chart-box"><canvas id="chart-winloss"></canvas></div>
+        </div>
+      </div>
+
+      <div class="charts-grid-2">
+        <div class="panel">
+          <h3>P&L par marché</h3>
+          <div class="chart-box"><canvas id="chart-market-pl"></canvas></div>
+        </div>
+        <div class="panel">
+          <h3>Volume de trades par marché</h3>
+          <div class="chart-box"><canvas id="chart-market-vol"></canvas></div>
+        </div>
+      </div>
+
+      <div class="table-panel">
+        <div class="table-head-row">
+          <h3>Historique détaillé</h3>
+          <span class="filter-label" id="table-count">0 trades</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date d'achat</th>
+                <th>Marché</th>
+                <th>Type</th>
+                <th>Durée</th>
+                <th>Mise</th>
+                <th>Sortie</th>
+                <th>P/L</th>
+              </tr>
+            </thead>
+            <tbody id="trades-tbody"></tbody>
+          </table>
+          <div id="table-more-wrap" style="display:none;text-align:center;padding:14px;">
+            <button class="btn btn-ghost" id="table-more-btn">Afficher plus</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="view-rankings" style="display:none;">
+  <div class="filter-bar">
+    <button class="btn btn-ghost" id="back-to-dashboard-btn">← Retour au tableau de bord</button>
+    <span class="filter-label" style="margin-left:6px;">Classement basé sur tout l'historique chargé, marchés Step sélectionnés dans le tableau de bord</span>
+  </div>
+  <main>
+    <div id="partial-load-banner-rankings" style="display:none; background:#3a2a10; border:1px solid var(--gold); color:var(--gold); padding:10px 16px; border-radius:8px; margin-bottom:16px; font-size:13px;"></div>
+    <div class="charts-grid" style="grid-template-columns:1fr 1fr;">
+      <div class="panel">
+        <h3>🏆 Meilleurs Jours
+          <div class="chip" id="days-metric-toggle">
+            <button data-metric="pl" class="active">Gains cumulés</button>
+            <button data-metric="winrate">Winrate</button>
+            <button data-metric="date">Date</button>
+          </div>
+        </h3>
+        <div class="subtitle" id="days-subtitle"></div>
+        <div id="ranking-days-list"></div>
+      </div>
+      <div class="panel">
+       <div class="month-hero" id="month-hero"></div>
+        <h3>🏆 Meilleurs Mois
+          <div class="chip" id="months-metric-toggle">
+            <button data-metric="pl" class="active">Gains cumulés</button>
+            <button data-metric="winrate">Winrate</button>
+            <button data-metric="date">Date</button>
+          </div>
+        </h3>
+        <div class="subtitle" id="months-subtitle"></div>
+        <div id="ranking-months-list"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="log-box">Initialisation du système d'analyse...</div>
+
+<script>
+  const CLIENT_ID = '341YoQOCL84uVJHXDdaTA';
+  const REDIRECT_URI = 'https://demelakoutou-debug.github.io/analytics/';
+
+  // Marchés Step Index exclusivement pris en charge
+  const STEP_MARKETS = {
+    'STPRNG':  { label: 'Step 100', color: '#ff444f' },
+    'STPRNG2': { label: 'Step 200', color: '#f2b544' },
+    'STPRNG3': { label: 'Step 300', color: '#20c997' },
+    'STPRNG4': { label: 'Step 400', color: '#4dabf7' },
+    'STPRNG5': { label: 'Step 500', color: '#b197fc' }
+  };
+
+  // Nombre minimum de trades requis pour qu'une journée entre dans le classement Winrate.
+  const MIN_TRADES_FOR_WINRATE = 3;
+
+  // Date de début du chargement de l'historique (1er janvier 2026, heure locale)
+  const HISTORY_START = Math.floor(new Date(2026, 0, 1).getTime() / 1000);
+  // Taille de page : 500 est le maximum autorisé par Deriv pour profit_table
+  const PAGE_SIZE = 500;
+
+  const authBtn = document.getElementById('auth-btn');
+  const authBtn2 = document.getElementById('auth-btn-2');
+  const logoutBtn = document.getElementById('logout-btn');
+  const accountSelect = document.getElementById('account-select');
+  const statusDot = document.getElementById('status-dot');
+  const statusText = document.getElementById('status-text');
+  const logBox = document.getElementById('log-box');
+  const filterBar = document.getElementById('filter-bar');
+  const emptyState = document.getElementById('empty-state');
+  const dashboard = document.getElementById('dashboard');
+  const rangeSteps = document.getElementById('range-steps');
+  const marketChips = document.getElementById('market-chips');
+  const refreshBtn = document.getElementById('refresh-btn');
+  const rankingsBtn = document.getElementById('rankings-btn');
+  const backToDashboardBtn = document.getElementById('back-to-dashboard-btn');
+  const viewDashboard = document.getElementById('view-dashboard');
+  const viewRankings = document.getElementById('view-rankings');
+  const daysMetricToggle = document.getElementById('days-metric-toggle');
+  const monthsMetricToggle = document.getElementById('months-metric-toggle');
+
+  let ws = null;
+  let accessToken = null;
+  let reqCounter = 1;
+  let pendingRequests = {};
+  let allTransactions = [];
+  let activeRange = '1m';
+  let activeMarkets = new Set(Object.keys(STEP_MARKETS));
+  let charts = {};
+  let lastWsUrl = null;
+  let keepAliveTimer = null;
+  let reconnectTimer = null;
+  let intentionalClose = false;
+  let isReconnecting = false;
+  let isLoadingHistory = false;
+  let currentAccountId = null;
+  let daysMetric = 'pl';
+  let historyIsPartial = false;
+  let historyPartialReason = '';
+  let monthsMetric = 'pl';
+  let livePollTimer = null;
+  let lastPollTime = 0;
+  let isPolling = false;
+  let lastRenderDay = '';
+  let selectedMonthKey = null;
+  let heroPage = 0;
+  let tableLimit = 300;
+  const TABLE_STEP = 300;
+  let lastTableList = [];
+
+  function log(msg, color = '#7dd3a0') {
+    const time = new Date().toLocaleTimeString();
+    logBox.innerHTML += `<div style="color:${color}">[${time}] ${msg}</div>`;
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  window.addEventListener('error', (e) => {
+    log(`Erreur script : ${e.message}`, "#ff5c5c");
+  });
+
+  window.addEventListener('unhandledrejection', (e) => {
+    log(`Erreur non gérée : ${e.reason && e.reason.message ? e.reason.message : e.reason}`, "#ff5c5c");
+  });
+
+  if (typeof Chart === 'undefined') {
+    log("La librairie de graphiques n'a pas pu être chargée (réseau bloqué ou CDN indisponible). Les cartes chiffrées restent fonctionnelles mais les graphiques ne s'afficheront pas.", "#ff5c5c");
+  }
+
+    // ---------- Devise d'affichage : USD ↔ XOF (double-clic sur le logo) ----------
+  let displayCurrency = localStorage.getItem('display_currency') === 'XOF' ? 'XOF' : 'USD';
+  let baseCurrency = 'USD';      // devise réelle du compte Deriv
+  let fxRate = 595;              // XOF pour 1 USD (mis à jour automatiquement)
+  let accountInfo = {};          // comptes renvoyés par Deriv
+  let balanceValue = null;       // solde du compte actif (dans la devise du compte)
+  try {
+    const savedFx = JSON.parse(localStorage.getItem('fx_xof') || 'null');
+    if (savedFx && savedFx.rate > 0) fxRate = savedFx.rate;
+  } catch (e) {}
+
+  function activeCur() {
+    return (baseCurrency === 'USD' || baseCurrency === 'XOF') ? displayCurrency : baseCurrency;
+  }
+  function conv(n) {
+    n = Number(n);
+    const cur = activeCur();
+    if (cur === baseCurrency) return n;
+    return cur === 'XOF' ? n * fxRate : n / fxRate;
+  }
+  // USD : 1,000.00 — XOF : 1 000.00 (espaces pour les milliers, point pour les centimes)
+  function fmtDisp(v) {
+    const s = Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return activeCur() === 'XOF' ? s.replace(/,/g, '\u00A0') : s;
+  }
+  function fmt(n) { return fmtDisp(conv(n)); }
+  function fmtAxis(v) {
+    const s = Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    return activeCur() === 'XOF' ? s.replace(/,/g, '\u00A0') : s;
+  }
+  function curSym()  { const c = activeCur(); return c === 'USD' ? '$' : (c === 'XOF' ? ' F' : ' ' + c); }
+  function curCode() { return activeCur(); }
+
+  function applyCurrencyClass() {
+    document.body.classList.toggle('cur-xof', activeCur() === 'XOF');
+  }
+
+  function refreshAfterCurrencyChange() {
+    applyCurrencyClass();
+    updateAccountUI();
+    if (allTransactions.length > 0) renderDashboard();
+    if (viewRankings.style.display === 'block') renderRankings();
+  }
+
+  // Double-clic sur le logo : bascule USD ↔ XOF (aucun bouton visible)
+  document.querySelector('.brand').addEventListener('dblclick', () => {
+    displayCurrency = displayCurrency === 'USD' ? 'XOF' : 'USD';
+    localStorage.setItem('display_currency', displayCurrency);
+    refreshAfterCurrencyChange();
+  });
+
+  // Taux USD → XOF : réutilisé 6 h, sinon récupéré en ligne (2 sources)
+  async function loadFxRate() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('fx_xof') || 'null');
+      if (saved && saved.rate > 0 && Date.now() - saved.t < 6 * 3600 * 1000) { fxRate = saved.rate; return; }
+    } catch (e) {}
+    const sources = [
+      async () => (await (await fetch('https://open.er-api.com/v6/latest/USD')).json()).rates.XOF,
+      async () => (await (await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json')).json()).usd.xof
+    ];
+    for (const get of sources) {
+      try {
+        const r = Number(await get());
+        if (r > 100 && r < 2000) {
+          fxRate = r;
+          localStorage.setItem('fx_xof', JSON.stringify({ rate: r, t: Date.now() }));
+          log(`Taux USD → XOF : ${r.toFixed(2)}`, "#8b93a1");
+          if (displayCurrency === 'XOF') refreshAfterCurrencyChange();
+          return;
+        }
+      } catch (e) {}
+    }
+    log("Taux USD → XOF indisponible, dernier taux connu utilisé.", "#f2b544");
+  }
+
+  // ---------- Solde + menu des comptes ----------
+  function updateAccountUI() {
+    const wrap = document.getElementById('acct-wrap');
+    if (!wrap || !currentAccountId) return;
+    const info = accountInfo[currentAccountId] || {};
+    const isDemo = info.account_type === 'demo';
+    const raw = balanceValue !== null ? balanceValue : (info.balance !== undefined ? Number(info.balance) : null);
+
+    document.getElementById('acct-btn').className = 'acct-btn ' + (isDemo ? 'demo' : 'real');
+    document.getElementById('acct-kind').textContent = isDemo ? 'démo' : 'réel';
+    document.getElementById('acct-balance').textContent =
+      (raw === null || isNaN(raw)) ? '—' : fmt(raw) + ' ' + curCode();
+    document.querySelectorAll('#acct-menu .acct-item').forEach(it =>
+      it.classList.toggle('active', it.dataset.id === currentAccountId));
+    wrap.style.display = 'block';
+  }
+
+  function applyBalance(b) {
+    balanceValue = Number(b.balance);
+    const curChanged = b.currency && b.currency !== baseCurrency;
+    if (b.currency) baseCurrency = b.currency;
+    if (curChanged) refreshAfterCurrencyChange(); else updateAccountUI();
+  }
+
+  function requestBalance() {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ balance: 1, subscribe: 1, req_id: reqCounter++ }));
+    }
+  }
+
+  function buildAccountMenu(accounts) {
+    const items = accounts.map(acc => {
+      const isDemo = acc.account_type === 'demo';
+      const several = accounts.filter(a => (a.account_type === 'demo') === isDemo).length > 1;
+      const label = (isDemo ? 'DOT(Compte démo)' : 'ROT(Compte réel)') + (several ? ' ' + acc.account_id : '');
+      return `<div class="acct-item ${isDemo ? 'demo' : 'real'}" data-id="${acc.account_id}">${label}</div>`;
+    }).join('');
+    document.getElementById('acct-menu').innerHTML = items + `<div class="acct-logout">déconnexion</div>`;
+  }
+
+  function closeAcctMenu() {
+    document.getElementById('acct-menu').classList.remove('open');
+  }
+
+  function selectAccount(id) {
+    closeAcctMenu();
+    if (!id || id === currentAccountId) return;
+    accountSelect.value = id;
+    localStorage.setItem('last_account_id', id);
+    switchAccountSession(id);
+  }
+
+  document.getElementById('acct-btn').addEventListener('click', () => {
+    document.getElementById('acct-menu').classList.toggle('open');
+  });
+  document.getElementById('acct-menu').addEventListener('click', (e) => {
+    const item = e.target.closest('.acct-item');
+    if (item) { selectAccount(item.dataset.id); return; }
+    if (e.target.closest('.acct-logout')) { closeAcctMenu(); logoutBtn.click(); }
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('#acct-wrap')) closeAcctMenu(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAcctMenu(); });
+
+  applyCurrencyClass();
+
+  function setStatus(online, text) {
+    statusDot.className = 'status-dot' + (online ? ' on' : '');
+    statusText.textContent = text;
+  }
+
+  // --- PKCE ---
+  function generateRandomString(length) {
+    const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+    let text = '';
+    for (let i = 0; i < length; i++) text += possible.charAt(Math.floor(Math.random() * possible.length));
+    return text;
+  }
+
+  async function generateCodeChallenge(codeVerifier) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(codeVerifier);
+    const digest = await window.crypto.subtle.digest('SHA-256', data);
+    return btoa(String.fromCharCode(...new Uint8Array(digest)))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  async function startLogin() {
+    try {
+      if (!window.isSecureContext || !window.crypto || !window.crypto.subtle) {
+        throw new Error("Cette page doit être ouverte en HTTPS (ou localhost) pour que la connexion sécurisée Deriv fonctionne.");
+      }
+
+      const state = generateRandomString(16);
+      const codeVerifier = generateRandomString(64);
+      const codeChallenge = await generateCodeChallenge(codeVerifier);
+
+      sessionStorage.setItem('oauth_state', state);
+      sessionStorage.setItem('oauth_verifier', codeVerifier);
+
+      const oauthUrl = `https://auth.deriv.com/oauth2/auth` +
+        `?response_type=code` +
+        `&client_id=${CLIENT_ID}` +
+        `&redirect_uri=${encodeURIComponent(REDIRECT_URI)}` +
+        `&scope=trade` +
+        `&state=${state}` +
+        `&code_challenge=${codeChallenge}` +
+        `&code_challenge_method=S256`;
+
+      log("Redirection vers la mire d'autorisation Deriv...", "#f2b544");
+      window.location.href = oauthUrl;
+    } catch (err) {
+      log(`Impossible de démarrer la connexion : ${err.message}`, "#ff5c5c");
+    }
+  }
+
+  authBtn.addEventListener('click', startLogin);
+  authBtn2.addEventListener('click', startLogin);
+
+  logoutBtn.addEventListener('click', () => {
+    intentionalClose = true;
+    sessionStorage.clear();
+    localStorage.removeItem('dash_access_token');
+    localStorage.removeItem('dash_is_logged');
+    window.location.href = REDIRECT_URI;
+  });
+
+  // --- Comptes ---
+  async function fetchDerivAccounts() {
+    log("Récupération de vos comptes de trading...", "#f2b544");
+    try {
+      const response = await fetch('https://api.derivws.com/trading/v1/options/accounts', {
+        method: 'GET',
+        headers: { 'Authorization': `Bearer ${accessToken}`, 'Deriv-App-ID': CLIENT_ID }
+      });
+      if (!response.ok) {
+        const errText = await response.text().catch(() => '');
+        let errDetail = errText;
+        try { const parsed = JSON.parse(errText); errDetail = parsed.error?.message || parsed.message || errText; } catch (e) {}
+        throw new Error(`Erreur HTTP ${response.status}${errDetail ? ' — ' + errDetail : ''}`);
+      }
+
+      const json = await response.json();
+      const accounts = json.data || [];
+      accountSelect.innerHTML = "";
+
+      if (accounts.length === 0) {
+        log("Aucun compte trouvé sur ce profil.", "#f2b544");
+        return;
+      }
+
+      accounts.forEach(acc => {
+        const option = document.createElement('option');
+        option.value = acc.account_id;
+        let label = acc.account_type === 'demo' ? "Démo (DOT)" : "Réel (ROT)";
+        option.text = `${label} - ${acc.account_id} (${acc.currency || 'USD'})`;
+        accountSelect.appendChild(option);
+      });
+
+      accountSelect.style.display = 'inline-block';
+      accounts.forEach(a => { accountInfo[a.account_id] = a; });
+      buildAccountMenu(accounts);
+
+      // Réouvre le dernier compte utilisé (Réel ou Démo) au lieu de toujours prendre le premier
+      const savedAccount = localStorage.getItem('last_account_id');
+      if (savedAccount && accounts.some(acc => acc.account_id === savedAccount)) {
+        accountSelect.value = savedAccount;
+      }
+
+      if (accountSelect.value) switchAccountSession(accountSelect.value);
+    } catch (error) {
+      log(`Impossible de récupérer vos comptes : ${error.message}`, "#ff5c5c");
+    }
+  }
+
+    accountSelect.addEventListener('change', (e) => {
+    localStorage.setItem('last_account_id', e.target.value);
+    switchAccountSession(e.target.value);
+  });
+
+  // --- OTP + WebSocket ---
+  async function switchAccountSession(accountId) {
+    intentionalClose = true;
+    if (ws) { ws.close(); }
+    if (currentAccountId !== accountId) balanceValue = null;
+    currentAccountId = accountId;
+    baseCurrency = (accountInfo[accountId] && accountInfo[accountId].currency) || baseCurrency;
+    updateAccountUI();
+    log(`Demande d'un canal sécurisé pour le compte ${accountId}...`, "#f2b544");
+
+    try {
+      const response = await fetch(`https://api.derivws.com/trading/v1/options/accounts/${accountId}/otp`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${accessToken}`, 'Deriv-App-ID': CLIENT_ID }
+      });
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.error?.message || `Erreur HTTP ${response.status}`);
+      }
+      const otpData = await response.json();
+      const wsUrl = otpData.data?.url;
+      if (!wsUrl) throw new Error("Aucune URL de canal renvoyée.");
+
+      lastWsUrl = wsUrl;
+      log("Canal sécurisé validé. Connexion en cours...", "#20c997");
+      openAuthenticatedWebSocket(wsUrl);
+    } catch (error) {
+      log(`Échec de connexion : ${error.message}`, "#ff5c5c");
+    }
+  }
+
+  function openAuthenticatedWebSocket(wsUrl) {
+    intentionalClose = false;
+    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+
+    const socket = new WebSocket(wsUrl);
+    ws = socket;
+
+    socket.onopen = () => {
+      setStatus(true, 'Connecté');
+      requestBalance();
+
+      if (keepAliveTimer) clearInterval(keepAliveTimer);
+      keepAliveTimer = setInterval(() => {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ ping: 1 }));
+        }
+      }, 20000);
+
+      if (isReconnecting) {
+        // Reconnexion suite à une coupure en plein chargement : on NE relance PAS loadFullHistory
+        // depuis zéro. La boucle en cours (dans fetchProfitTablePage) attend justement que le canal
+        // redevienne OPEN pour reprendre exactement où elle en était — la relancer ici l'écraserait
+        // et effacerait la progression déjà collectée (c'était la cause du chargement qui s'arrêtait
+        // en plein milieu, par exemple pile après février 2026).
+        isReconnecting = false;
+        log("Canal WebSocket rétabli, reprise du chargement en cours...", "#20c997");
+      } else {
+        log("Canal WebSocket établi. Chargement de l'historique...", "#20c997");
+        loadFullHistory();
+      }
+    };
+
+    socket.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if (data.balance && data.balance.balance !== undefined) applyBalance(data.balance);
+
+      if (data.req_id && pendingRequests[data.req_id]) {
+        const { resolve, reject } = pendingRequests[data.req_id];
+        delete pendingRequests[data.req_id];
+        if (data.error) reject(new Error(data.error.message));
+        else resolve(data);
+      }
+    };
+
+    socket.onerror = () => {
+      // Silencieux : les erreurs de transport n'interrompent pas l'expérience utilisateur
+    };
+
+    socket.onclose = () => {
+      if (socket !== ws) return; // ancien socket remplacé volontairement : on ignore
+      setStatus(false, 'Déconnecté');
+      if (keepAliveTimer) { clearInterval(keepAliveTimer); keepAliveTimer = null; }
+
+      Object.keys(pendingRequests).forEach(id => {
+        pendingRequests[id].reject(new Error("Connexion fermée"));
+        delete pendingRequests[id];
+      });
+
+      if (!intentionalClose && lastWsUrl && currentAccountId) {
+        isReconnecting = true;
+        log("Connexion perdue, nouvelle tentative dans 3s...", "#f2b544");
+        reconnectTimer = setTimeout(() => {
+          switchAccountSession(currentAccountId);
+        }, 3000);
+      }
+    };
+  }
+
+  function sendRequest(payload) {
+    return new Promise((resolve, reject) => {
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        reject(new Error("Connexion non disponible"));
+        return;
+      }
+      const req_id = reqCounter++;
+      pendingRequests[req_id] = { resolve, reject };
+      ws.send(JSON.stringify({ ...payload, req_id }));
+
+      setTimeout(() => {
+        if (pendingRequests[req_id]) {
+          delete pendingRequests[req_id];
+          reject(new Error("Délai d'attente dépassé"));
+        }
+      }, 15000);
+    });
+  }
+
+  // Récupère une page de profit_table avec réessais automatiques
+  async function fetchProfitTablePage(offset, limit, dateFrom, dateTo, retriesLeft = 6, attempt = 0) {
+    try {
+      return await sendRequest({
+        profit_table: 1,
+        description: 1,
+        sort: 'DESC',
+        limit,
+        offset,
+        date_from: dateFrom,
+        date_to: dateTo
+      });
+    } catch (err) {
+      if (retriesLeft <= 0) throw err;
+
+      // Limite Deriv : 30 requêtes profit_table par minute. Si on la touche, on attend plus longtemps.
+      const isRateLimit = /rate|limit|too many/i.test(err.message || '');
+      const backoff = isRateLimit ? 8000 : Math.min(1000 * Math.pow(1.5, attempt), 6000);
+      log(`Nouvelle tentative dans ${Math.round(backoff / 100) / 10}s (${err.message})...`, "#f2b544");
+
+      let waited = 0;
+      while ((!ws || ws.readyState !== WebSocket.OPEN) && waited < 15000) {
+        await new Promise(r => setTimeout(r, 400));
+        waited += 400;
+      }
+      await new Promise(r => setTimeout(r, backoff));
+      return fetchProfitTablePage(offset, limit, dateFrom, dateTo, retriesLeft - 1, attempt + 1);
+    }
+  }
+
+   // ---------- Cache local des trades (un cache par compte) ----------
+  const CACHE_VERSION = 1;
+  const CACHE_OVERLAP_S = 3 * 86400;   // à chaque ouverture on relit les dernières 24 h pour ne rater aucun trade
+  const MARKET_KEYS = Object.keys(STEP_MARKETS);
+
+  function cacheKey(accountId) { return 'trades_cache_v' + CACHE_VERSION + '_' + accountId; }
+
+  function saveTradesCache(accountId, syncedAt) {
+    if (!accountId) return;
+    try {
+      const rows = allTransactions.map(t => [
+        t.contract_id, MARKET_KEYS.indexOf(t.symbol), t.purchase_time, t.sell_time || 0,
+        t.buy_price, t.sell_price, t.payout, t.direction === 'rise' ? 1 : 0
+      ]);
+      localStorage.setItem(cacheKey(accountId), JSON.stringify({ v: CACHE_VERSION, syncedAt, rows }));
+    } catch (e) {
+      log("Cache local non enregistré : " + e.message, "#f2b544");
+    }
+  }
+
+  function loadTradesCache(accountId) {
+    try {
+      const raw = localStorage.getItem(cacheKey(accountId));
+      if (!raw) return null;
+      const c = JSON.parse(raw);
+      if (!c || c.v !== CACHE_VERSION || !Array.isArray(c.rows)) return null;
+      const trades = c.rows.map(r => ({
+        contract_id: r[0],
+        symbol: MARKET_KEYS[r[1]],
+        purchase_time: r[2],
+        sell_time: r[3] || null,
+        buy_price: r[4],
+        sell_price: r[5],
+        payout: r[6],
+        pl: r[5] !== null ? r[5] - r[4] : 0,
+        direction: r[7] === 1 ? 'rise' : 'fall',
+        longcode: ''
+      })).filter(t => t.symbol);
+      return { trades, syncedAt: c.syncedAt || 0 };
+    } catch (e) {
+      return null;
+    }
+  }
+
+    async function loadFullHistory(forceFull = false) {
+    if (isLoadingHistory) {
+      log("Chargement déjà en cours, nouvelle demande ignorée.", "#8b93a1");
+      return;
+    }
+    isLoadingHistory = true;
+
+    const accountId = currentAccountId;
+    const limit = PAGE_SIZE;
+    const MAX_PAGES = 40;
+    const seenContractIds = new Set();
+    const skippedSymbols = {};
+    let totalPages = 0;
+    let added = 0;
+    let apiCount = 0;
+    let dateFrom = HISTORY_START;
+    let cached = null;
+    let syncStart = Math.floor(Date.now() / 1000);
+
+    try {
+      // Heure officielle de Deriv : une horloge de PC décalée ne peut plus masquer les trades récents
+      const pcNow = syncStart;
+      let serverNow = pcNow;
+      try {
+        const tr = await Promise.race([
+          sendRequest({ time: 1 }),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000))
+        ]);
+        if (tr && Number(tr.time) > 0) serverNow = Number(tr.time);
+      } catch (e) {}
+      if (Math.abs(serverNow - pcNow) > 30) {
+        log(`⚠ L'horloge de ton PC est ${pcNow > serverNow ? 'en avance' : 'en retard'} de ${Math.abs(pcNow - serverNow)}s sur Deriv.`, "#f2b544");
+      }
+      syncStart = Math.min(pcNow, serverNow);
+      const dateTo = Math.max(pcNow, serverNow) + 3600;
+      lastPollTime = syncStart;
+
+      // Cache local : affichage immédiat, puis recherche des nouveaux trades seulement
+      cached = forceFull ? null : loadTradesCache(accountId);
+      allTransactions = [];
+
+      if (cached && cached.trades.length > 0) {
+        allTransactions = cached.trades;
+        allTransactions.forEach(t => seenContractIds.add(t.contract_id));
+        dateFrom = Math.max(HISTORY_START, cached.syncedAt - CACHE_OVERLAP_S);
+        log(`${allTransactions.length} trades chargés depuis la mémoire locale, recherche des nouveaux trades...`, "#20c997");
+        historyIsPartial = false;
+        historyPartialReason = '';
+        filterBar.style.display = 'flex';
+        rankingsBtn.style.display = 'inline-block';
+        renderDashboard();
+      } else {
+        cached = null;
+        filterBar.style.display = 'none';
+        rankingsBtn.style.display = 'none';
+        emptyState.innerHTML = `<div class="loader" style="width:22px;height:22px;"></div><p style="margin-top:16px;">Chargement de votre historique de trades...</p>`;
+        emptyState.style.display = 'block';
+        dashboard.style.display = 'none';
+      }
+
+      let offset = 0;
+      let keepGoing = true;
+
+      while (keepGoing && totalPages < MAX_PAGES) {
+        const res = await fetchProfitTablePage(offset, limit, dateFrom, dateTo);
+        const txs = (res.profit_table && res.profit_table.transactions) || [];
+        apiCount += txs.length;
+
+        for (const t of txs) {
+          if (seenContractIds.has(t.contract_id)) continue;
+          seenContractIds.add(t.contract_id);
+          const symbol = extractSymbol(t);
+          if (symbol && STEP_MARKETS[symbol]) {
+            allTransactions.push(normalizeTransaction(t, symbol));
+            added++;
+          } else {
+            const k = symbol || '(vide)';
+            skippedSymbols[k] = (skippedSymbols[k] || 0) + 1;
+          }
+        }
+
+        totalPages++;
+        offset += limit;
+        keepGoing = txs.length === limit;
+
+        if (!cached) {
+          emptyState.innerHTML = `<div class="loader" style="width:22px;height:22px;"></div><p style="margin-top:16px;">Chargement... ${allTransactions.length} trades Step Index trouvés (page ${totalPages})</p>`;
+        }
+        if (keepGoing) await new Promise(r => setTimeout(r, 2200));
+      }
+
+      // Journal de diagnostic
+      log(`Deriv a renvoyé ${apiCount} trade(s) depuis le ${new Date(dateFrom * 1000).toLocaleString('fr-FR')} : ${added} nouveau(x).`, "#8b93a1");
+      const skippedKeys = Object.keys(skippedSymbols);
+      if (skippedKeys.length > 0) {
+        log(`Ignorés (marché hors Step Index) : ${skippedKeys.map(k => k + ' ×' + skippedSymbols[k]).join(', ')}`, "#f2b544");
+      }
+
+      if (cached) {
+        log(`Synchronisation terminée : ${added} nouveau(x) trade(s), ${allTransactions.length} au total.`, "#20c997");
+      } else {
+        log(`Historique chargé : ${allTransactions.length} trades Step Index détectés (${totalPages} pages depuis le 1er janvier 2026).`, "#20c997");
+      }
+      if (allTransactions.length > 0) {
+        const times = allTransactions.map(t => t.purchase_time);
+        const oldest = new Date(Math.min(...times) * 1000).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+        const newest = new Date(Math.max(...times) * 1000).toLocaleString('fr-FR');
+        log(`Plage couverte : du ${oldest} au ${newest}.`, "#8b93a1");
+      }
+      historyIsPartial = false;
+      historyPartialReason = '';
+      filterBar.style.display = 'flex';
+      rankingsBtn.style.display = 'inline-block';
+      if (!cached || added > 0) renderDashboard();
+      if (added > 0 && viewRankings.style.display === 'block') renderRankings();
+
+      // Cache enregistré seulement si le chargement est complet (jamais après une coupure)
+      if (allTransactions.length > 0 && accountId === currentAccountId) saveTradesCache(accountId, syncStart);
+    } catch (error) {
+      log(`Chargement partiel de l'historique : ${error.message}`, "#f2b544");
+      historyIsPartial = true;
+      historyPartialReason = error.message;
+      if (allTransactions.length > 0) {
+        const times = allTransactions.map(t => t.purchase_time);
+        const oldest = new Date(Math.min(...times) * 1000).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+        const newest = new Date(Math.max(...times) * 1000).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+        log(`Données partielles couvrant : du ${oldest} au ${newest} — le chargement a été interrompu avant d'atteindre le reste de l'historique.`, "#f2b544");
+        filterBar.style.display = 'flex';
+        rankingsBtn.style.display = 'inline-block';
+        renderDashboard();
+      } else {
+        emptyState.innerHTML = `<h2>Aucune donnée disponible</h2><p>Réessayez l'actualisation dans quelques instants.</p><button class="btn" id="retry-btn">↻ Réessayer</button>`;
+        document.getElementById('retry-btn').addEventListener('click', loadFullHistory);
+      }
+    } finally {
+      isLoadingHistory = false;
+      startLiveUpdates();
+    }
+  }
+  // --- Mise à jour en temps réel (sans rafraîchir la page) ---
+  const LIVE_POLL_MS = 20000;      // 3 requêtes/min, bien sous la limite de 30/min
+  const LIVE_LOOKBACK_S = 3600;    // on relit la dernière heure pour ne rater aucun trade clôturé
+
+  function startLiveUpdates() {
+    if (livePollTimer) clearInterval(livePollTimer);
+    lastRenderDay = dayKeyISO(new Date());
+    livePollTimer = setInterval(pollNewTrades, LIVE_POLL_MS);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && livePollTimer) pollNewTrades();
+  });
+
+  async function pollNewTrades() {
+    if (isPolling || isLoadingHistory) return;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    if (document.hidden) return;
+    isPolling = true;
+
+    try {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const from = Math.max(HISTORY_START, lastPollTime - LIVE_LOOKBACK_S);
+      const known = new Set(allTransactions.map(t => t.contract_id));
+      let added = 0;
+      let offset = 0;
+
+      for (let page = 0; page < 5; page++) {
+        const res = await sendRequest({
+          profit_table: 1,
+          description: 1,
+          sort: 'DESC',
+          limit: PAGE_SIZE,
+          offset,
+          date_from: from,
+          date_to: nowSec + 3600
+        });
+        const txs = (res.profit_table && res.profit_table.transactions) || [];
+
+        for (const t of txs) {
+          if (known.has(t.contract_id)) continue;
+          known.add(t.contract_id);
+          const symbol = extractSymbol(t);
+          if (symbol && STEP_MARKETS[symbol]) {
+            allTransactions.push(normalizeTransaction(t, symbol));
+            added++;
+          }
+        }
+
+        if (txs.length < PAGE_SIZE) break;
+        offset += PAGE_SIZE;
+      }
+
+      lastPollTime = nowSec;
+      if (added > 0) saveTradesCache(currentAccountId, nowSec);
+
+      const today = dayKeyISO(new Date());
+      const dayChanged = today !== lastRenderDay;
+      if (added > 0 || dayChanged) {
+        lastRenderDay = today;
+        renderDashboard();
+        if (viewRankings.style.display === 'block') renderRankings();
+        if (added > 0) log(`${added} nouveau(x) trade(s) détecté(s).`, "#20c997");
+      }
+    } catch (err) {
+      // Silencieux : le prochain cycle réessaiera tout seul
+    } finally {
+      isPolling = false;
+    }
+  }
+
+ function extractSymbol(t) {
+    if (t.underlying_symbol) return String(t.underlying_symbol).toUpperCase();
+    if (t.symbol) return String(t.symbol).toUpperCase();
+    const shortcode = t.shortcode;
+    if (!shortcode) return null;
+    const parts = shortcode.split('_');
+    return parts.length > 1 ? parts[1].toUpperCase() : null;
+  }
+
+  function normalizeTransaction(t, symbol) {
+    const buyPrice = parseFloat(t.buy_price || 0);
+    const sellPrice = t.sell_price !== undefined && t.sell_price !== null ? parseFloat(t.sell_price) : null;
+    const pl = sellPrice !== null ? sellPrice - buyPrice : 0;
+    const isCall = /^(CALL|CALLE)/.test(t.shortcode || '') || /call/i.test(t.longcode || '');
+    return {
+      contract_id: t.contract_id,
+      symbol,
+      purchase_time: t.purchase_time,
+      sell_time: t.sell_time,
+      buy_price: buyPrice,
+      sell_price: sellPrice,
+      payout: parseFloat(t.payout || 0),
+      pl,
+      direction: isCall ? 'rise' : 'fall',
+      longcode: t.longcode || ''
+    };
+  }
+
+  // --- Filtres de période (tableau de bord) ---
+  function getRangeBounds(range) {
+    const now = new Date();
+    const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000;
+    const endOfDay = (d) => startOfDay(d) + 86400;
+
+    switch (range) {
+      case 'today':
+        return { from: startOfDay(now), to: endOfDay(now), label: "Aujourd'hui" };
+      case 'yesterday': {
+        const y = new Date(now); y.setDate(y.getDate() - 1);
+        return { from: startOfDay(y), to: endOfDay(y), label: "Hier" };
+      }
+      case '7d':
+        return { from: startOfDay(now) - 7 * 86400, to: endOfDay(now), label: "7 derniers jours" };
+      case '15d':
+        return { from: startOfDay(now) - 15 * 86400, to: endOfDay(now), label: "15 derniers jours" };
+      case '1m': {
+        const m = new Date(now); m.setMonth(m.getMonth() - 1);
+        return { from: startOfDay(m), to: endOfDay(now), label: "Dernier mois" };
+      }
+      case '3m': {
+        const m = new Date(now); m.setMonth(m.getMonth() - 3);
+        return { from: startOfDay(m), to: endOfDay(now), label: "3 derniers mois" };
+      }
+      case '6m': {
+        const m = new Date(now); m.setMonth(m.getMonth() - 6);
+        return { from: startOfDay(m), to: endOfDay(now), label: "6 derniers mois" };
+      }
+      case 'all':
+        return { from: 0, to: endOfDay(now), label: "Tout l'historique" };
+      default:
+        return { from: 0, to: endOfDay(now), label: "Tout" };
+    }
+  }
+
+  rangeSteps.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-range]');
+    if (!btn) return;
+    activeRange = btn.dataset.range;
+    tableLimit = TABLE_STEP;
+    [...rangeSteps.children].forEach(b => b.classList.toggle('active', b === btn));
+    renderDashboard();
+  });
+
+  marketChips.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-market]');
+    if (!btn) return;
+    const m = btn.dataset.market;
+    tableLimit = TABLE_STEP;
+    if (activeMarkets.has(m)) {
+      if (activeMarkets.size === 1) return;
+      activeMarkets.delete(m);
+      btn.classList.remove('active');
+    } else {
+      activeMarkets.add(m);
+      btn.classList.add('active');
+    }
+    renderDashboard();
+    if (viewRankings.style.display === 'block') renderRankings();
+  });
+
+    refreshBtn.addEventListener('click', loadFullHistory);
+
+  // Clic sur un mois du classement : son historique s'affiche dans le grand bloc
+  document.getElementById('ranking-months-list').addEventListener('click', (e) => {
+    const row = e.target.closest('.rank-row[data-key]');
+    if (!row) return;
+    const key = row.dataset.key;
+    selectedMonthKey = (selectedMonthKey === key) ? null : key;
+    heroPage = 0;
+    renderRankings();
+  });
+
+   // Clic dans le grand bloc : « TERMINÉ ! » (retour au mois en cours) et flèche des jours
+  document.getElementById('month-hero').addEventListener('click', (e) => {
+    if (e.target.closest('.mh-nav')) {
+      heroPage = heroPage === 0 ? 1 : 0;
+      renderRankings();
+      return;
+    }
+    if (e.target.closest('.mh-tag.clickable')) {
+      selectedMonthKey = null;
+      heroPage = 0;
+      renderRankings();
+    }
+  });
+
+    document.getElementById('table-more-btn').addEventListener('click', () => {
+    tableLimit += TABLE_STEP;
+    renderTable(lastTableList);
+  });
+
+  rankingsBtn.addEventListener('click', () => {
+    viewDashboard.style.display = 'none';
+    viewRankings.style.display = 'block';
+    renderRankings();
+  });
+
+  backToDashboardBtn.addEventListener('click', () => {
+    viewRankings.style.display = 'none';
+    viewDashboard.style.display = 'block';
+    saveUIState();
+  });
+
+  daysMetricToggle.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-metric]');
+    if (!btn) return;
+    daysMetric = btn.dataset.metric;
+    [...daysMetricToggle.children].forEach(b => b.classList.toggle('active', b === btn));
+    renderRankings();
+  });
+
+  monthsMetricToggle.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-metric]');
+    if (!btn) return;
+    monthsMetric = btn.dataset.metric;
+    [...monthsMetricToggle.children].forEach(b => b.classList.toggle('active', b === btn));
+    renderRankings();
+  });
+
+    // ---------- Mémorisation de l'interface (période, marchés, classements...) ----------
+  const UI_KEY = 'ui_state_v1';
+  let pendingView = null;
+
+  function saveUIState() {
+    try {
+      localStorage.setItem(UI_KEY, JSON.stringify({
+        range: activeRange,
+        markets: [...activeMarkets],
+        daysMetric,
+        monthsMetric,
+        month: selectedMonthKey,
+        view: (pendingView === 'rankings' || viewRankings.style.display === 'block') ? 'rankings' : 'dashboard'
+      }));
+    } catch (e) {}
+  }
+
+  // Au démarrage : on remet l'interface dans son dernier état
+  (function restoreUIState() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(UI_KEY) || 'null'); } catch (e) {}
+    if (!s) return;
+
+    if (typeof s.range === 'string' && rangeSteps.querySelector(`[data-range="${s.range}"]`)) {
+      activeRange = s.range;
+      [...rangeSteps.children].forEach(b => b.classList.toggle('active', b.dataset.range === activeRange));
+    }
+    if (Array.isArray(s.markets)) {
+      const valid = s.markets.filter(m => STEP_MARKETS[m]);
+      if (valid.length > 0) {
+        activeMarkets = new Set(valid);
+        [...marketChips.children].forEach(b => b.classList.toggle('active', activeMarkets.has(b.dataset.market)));
+      }
+    }
+    if (['pl', 'winrate', 'date'].includes(s.daysMetric)) {
+      daysMetric = s.daysMetric;
+      [...daysMetricToggle.children].forEach(b => b.classList.toggle('active', b.dataset.metric === daysMetric));
+    }
+    if (['pl', 'winrate', 'date'].includes(s.monthsMetric)) {
+      monthsMetric = s.monthsMetric;
+      [...monthsMetricToggle.children].forEach(b => b.classList.toggle('active', b.dataset.metric === monthsMetric));
+    }
+    if (typeof s.month === 'string' && /^\d{4}-\d{2}$/.test(s.month)) selectedMonthKey = s.month;
+    if (s.view === 'rankings') pendingView = 'rankings';
+  })();
+
+  // --- Rendu du dashboard ---
+  function renderDashboard() {
+    saveUIState();
+    if (allTransactions.length === 0) {
+      emptyState.innerHTML = `<h2>Aucun trade Step Index trouvé</h2><p>Aucune transaction sur Step 100 à 500 n'a été détectée sur ce compte.</p>`;
+      emptyState.style.display = 'block';
+      dashboard.style.display = 'none';
+      return;
+    }
+
+    const { from, to, label } = getRangeBounds(activeRange);
+    const filtered = allTransactions.filter(t =>
+      activeMarkets.has(t.symbol) &&
+      t.purchase_time >= from && t.purchase_time < to
+    );
+
+    emptyState.style.display = 'none';
+    dashboard.style.display = 'block';
+    document.getElementById('equity-range-label').textContent = `· ${label}`;
+
+    const banner = document.getElementById('partial-load-banner');
+    if (historyIsPartial) {
+      banner.style.display = 'block';
+      banner.textContent = `⚠ Historique incomplet : le chargement s'est interrompu (${historyPartialReason}). Certains trades plus anciens peuvent manquer — clique sur "↻ Actualiser" pour réessayer.`;
+    } else {
+      banner.style.display = 'none';
+    }
+
+    try { renderCards(filtered); } catch (e) { log(`Erreur cartes : ${e.message}`, "#ff5c5c"); }
+    try { renderEquityChart(filtered); } catch (e) { log(`Erreur graphique performance : ${e.message}`, "#ff5c5c"); }
+    try { renderWinLossChart(filtered); } catch (e) { log(`Erreur graphique gains/pertes : ${e.message}`, "#ff5c5c"); }
+    try { renderMarketPLChart(filtered); } catch (e) { log(`Erreur graphique P&L marché : ${e.message}`, "#ff5c5c"); }
+    try { renderMarketVolChart(filtered); } catch (e) { log(`Erreur graphique volume : ${e.message}`, "#ff5c5c"); }
+    try { renderTable(filtered); } catch (e) { log(`Erreur tableau : ${e.message}`, "#ff5c5c"); }
+    if (pendingView === 'rankings') { pendingView = null; rankingsBtn.click(); }
+  }
+
+  function renderCards(list) {
+    const total = list.length;
+    const wins = list.filter(t => t.pl > 0).length;
+    const totalPL = list.reduce((s, t) => s + t.pl, 0);
+    const avgStake = total ? list.reduce((s, t) => s + t.buy_price, 0) / total : 0;
+    const best = total ? Math.max(...list.map(t => t.pl)) : 0;
+    const worst = total ? Math.min(...list.map(t => t.pl)) : 0;
+    const winRate = total ? (wins / total * 100) : 0;
+
+    const cards = [
+      { label: 'Total Trades', value: total, cls: '' },
+      { label: 'Taux de réussite', value: winRate.toFixed(1) + '%', cls: winRate >= 50 ? 'gain' : 'loss' },
+      { label: 'P/L Total', value: (totalPL >= 0 ? '+' : '') + fmt(totalPL) + curSym(), cls: totalPL >= 0 ? 'gain' : 'loss' },
+      { label: 'Mise Moyenne', value: fmt(avgStake) + curSym(), cls: '' },
+      { label: 'Meilleur Trade', value: '+' + fmt(best) + curSym(), cls: 'gain' },
+      { label: 'Pire Trade', value: fmt(worst) + curSym(), cls: 'loss' }
+    ];
+
+    document.getElementById('cards-grid').innerHTML = cards.map(c => `
+      <div class="card">
+        <div class="label">${c.label}</div>
+        <div class="value ${c.cls}">${c.value}</div>
+      </div>
+    `).join('');
+  }
+
+  function destroyChart(key) {
+    if (charts[key]) { charts[key].destroy(); delete charts[key]; }
+  }
+
+  function renderEquityChart(list) {
+    const sorted = [...list].sort((a, b) => a.purchase_time - b.purchase_time);
+    let cum = 0;
+    const labels = [];
+    const data = [];
+    sorted.forEach(t => {
+      cum += t.pl;
+            const d = new Date(t.purchase_time * 1000);
+      labels.push(String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
+      data.push(Number(conv(cum).toFixed(2)));
+    });
+
+    destroyChart('equity');
+    const ctx = document.getElementById('chart-equity');
+
+    if (data.length === 0) {
+      ctx.getContext('2d').clearRect(0, 0, ctx.width, ctx.height);
+      return;
+    }
+
+    charts.equity = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: 'P/L cumulé',
+          data,
+          stepped: true,
+          borderColor: '#ff444f',
+          backgroundColor: 'rgba(255,68,79,0.12)',
+          fill: true,
+          pointRadius: 0,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        animation: false,
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+          x: {
+            grid: { color: '#1c2027' },
+            ticks: { color: '#8b93a1', maxRotation: 0, autoSkip: true, maxTicksLimit: 8 }
+          },
+          y: { grid: { color: '#1c2027' }, ticks: { color: '#8b93a1', callback: (v) => Number(v).toLocaleString('en-US') } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  function renderWinLossChart(list) {
+    const wins = list.filter(t => t.pl > 0).length;
+    const losses = list.length - wins;
+    destroyChart('winloss');
+    charts.winloss = new Chart(document.getElementById('chart-winloss'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Gagnants', 'Perdants'],
+        datasets: [{ data: [wins, losses], backgroundColor: ['#20c997', '#ff5c5c'], borderWidth: 0 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { color: '#e9ecef' } } }
+      }
+    });
+  }
+
+  function renderMarketPLChart(list) {
+    const keys = Object.keys(STEP_MARKETS);
+    const pl = keys.map(k => conv(list.filter(t => t.symbol === k).reduce((s, t) => s + t.pl, 0)));
+    destroyChart('marketpl');
+    charts.marketpl = new Chart(document.getElementById('chart-market-pl'), {
+      type: 'bar',
+      data: {
+        labels: keys.map(k => STEP_MARKETS[k].label),
+        datasets: [{
+          data: pl,
+          backgroundColor: pl.map(v => v >= 0 ? '#20c997' : '#ff5c5c'),
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#8b93a1' } },
+          y: { grid: { color: '#1c2027' }, ticks: { color: '#8b93a1', callback: (v) => fmtAxis(v) } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  function renderMarketVolChart(list) {
+    const keys = Object.keys(STEP_MARKETS);
+    const vol = keys.map(k => list.filter(t => t.symbol === k).length);
+    destroyChart('marketvol');
+    charts.marketvol = new Chart(document.getElementById('chart-market-vol'), {
+      type: 'bar',
+      data: {
+        labels: keys.map(k => STEP_MARKETS[k].label),
+        datasets: [{ data: vol, backgroundColor: keys.map(k => STEP_MARKETS[k].color), borderRadius: 4 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+        scales: {
+          x: { grid: { color: '#1c2027' }, ticks: { color: '#8b93a1' } },
+          y: { grid: { display: false }, ticks: { color: '#8b93a1' } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+     function renderTable(list) {
+    lastTableList = list;
+    const sorted = [...list].sort((a, b) => b.purchase_time - a.purchase_time);
+    const shown = Math.min(tableLimit, sorted.length);
+    const rest = sorted.length - shown;
+
+    document.getElementById('table-count').textContent =
+      `${sorted.length} trades` + (rest > 0 ? ` · ${shown} plus récents affichés` : '');
+
+    document.getElementById('trades-tbody').innerHTML = sorted.slice(0, shown).map(t => {
+      const date = new Date(t.purchase_time * 1000).toLocaleString('fr-FR');
+      const durationSec = t.sell_time ? (t.sell_time - t.purchase_time) : null;
+      const durationLabel = durationSec !== null ? (durationSec < 60 ? `${durationSec}s` : `${Math.round(durationSec/60)}min`) : '—';
+      const plClass = t.pl >= 0 ? 'gain' : 'loss';
+      const plLabel = (t.pl >= 0 ? '+' : '') + fmt(t.pl) + curSym()
+      return `
+        <tr>
+          <td>${date}</td>
+          <td>${STEP_MARKETS[t.symbol]?.label || t.symbol}</td>
+          <td><span class="tag ${t.direction}">${t.direction === 'rise' ? '▲ Rise' : '▼ Fall'}</span></td>
+          <td>${durationLabel}</td>
+          <td>${fmt(t.buy_price)}${curSym()}</td>
+          <td>${t.sell_price !== null ? fmt(t.sell_price) + curSym() : '—'}</td>
+          <td class="pl ${plClass}">${plLabel}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const moreWrap = document.getElementById('table-more-wrap');
+    const moreBtn = document.getElementById('table-more-btn');
+    if (rest > 0) {
+      moreWrap.style.display = 'block';
+      moreBtn.textContent = `Afficher ${Math.min(TABLE_STEP, rest)} de plus (${rest} restants)`;
+    } else {
+      moreWrap.style.display = 'none';
+    }
+  }
+
+  // --- Page Classements : agrégation par jour et par mois ---
+  function dayKeyISO(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function monthKeyISO(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+
+  function aggregateByKey(list, keyFn, labelFn) {
+    const map = {};
+    list.forEach(t => {
+      const date = new Date(t.purchase_time * 1000);
+      const key = keyFn(date);
+      if (!map[key]) map[key] = { key, label: labelFn(date), trades: 0, wins: 0, pl: 0 };
+      map[key].trades++;
+      if (t.pl > 0) map[key].wins++;
+      map[key].pl += t.pl;
+    });
+    return Object.values(map).map(g => ({ ...g, winrate: g.trades ? (g.wins / g.trades * 100) : 0 }));
+  }
+
+  function renderRankingList(containerId, groups, metric) {
+    let pool = groups;
+    let usedThreshold = false;
+    const isChronological = metric === 'date';
+
+    if (metric === 'winrate') {
+      const withEnoughData = groups.filter(g => g.trades >= MIN_TRADES_FOR_WINRATE);
+      if (withEnoughData.length > 0) {
+        pool = withEnoughData;
+        usedThreshold = true;
+      }
+    }
+
+    let sorted;
+    if (isChronological) {
+      sorted = [...pool].sort((a, b) => b.key.localeCompare(a.key)).slice(0, 30);
+    } else {
+      sorted = [...pool].sort((a, b) => {
+        if (metric === 'winrate') {
+          if (b.winrate !== a.winrate) return b.winrate - a.winrate;
+          return b.trades - a.trades;
+        }
+        return b.pl - a.pl;
+      }).slice(0, 10);
+    }
+
+    const el = document.getElementById(containerId);
+
+    if (sorted.length === 0) {
+      el.innerHTML = `<p style="color:var(--text-dim); padding:16px 4px;">Pas encore de données disponibles.</p>`;
+      return usedThreshold;
+    }
+
+    const maxAbs = Math.max(...sorted.map(g => Math.abs(g.pl)), 1);
+
+    el.innerHTML = sorted.map((g, i) => {
+      const displayMetric = isChronological ? 'pl' : metric;
+      const barPct = displayMetric === 'winrate' ? g.winrate : (Math.abs(g.pl) / maxAbs * 100);
+      const barColor = displayMetric === 'winrate' ? (g.winrate >= 50 ? 'var(--gain)' : 'var(--loss)') : (g.pl >= 0 ? 'var(--gain)' : 'var(--loss)');
+      const mainLabel = displayMetric === 'winrate' ? g.winrate.toFixed(1) + '%' : (g.pl >= 0 ? '+' : '') + fmt(g.pl) + curSym();
+      const subLabel = displayMetric === 'winrate'
+        ? `${g.trades} trades · ${(g.pl >= 0 ? '+' : '') + fmt(g.pl)}${curSym()}`
+        : `${g.trades} trades · ${g.winrate.toFixed(1)}% winrate`;
+
+      const medalClass = (!isChronological && i < 3) ? `medal-${i + 1}` : '';
+      const badgeContent = isChronological ? '' : String(i + 1);
+      const badgeClass = isChronological ? 'date-badge' : '';
+
+      return `
+        <div class="rank-row ${medalClass} ${g.key === selectedMonthKey ? 'selected' : ''}" data-key="${g.key}">
+          <div class="rank-badge ${badgeClass}">${badgeContent}</div>
+          <div>
+            <div class="rank-date">${g.label}</div>
+            <div class="rank-sub">${subLabel}</div>
+          </div>
+          <div class="rank-bar-wrap"><div class="rank-bar" style="width:${barPct}%; background:${barColor};"></div></div>
+          <div class="rank-value" style="color:${barColor};">${mainLabel}</div>
+        </div>
+      `;
+    }).join('');
+
+    return usedThreshold;
+  }
+
+    // --- Bloc "Mois en cours" (affiché en grand dans le panneau Meilleurs Mois) ---
+    function renderCurrentMonth(list) {
+    const el = document.getElementById('month-hero');
+    if (!el) return;
+
+    const MONTH_ABBR = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+    const ZONE_H = 72; // hauteur maximale des barres (px)
+
+    const now = new Date();
+    const curKey = monthKeyISO(now);
+    const viewKey = selectedMonthKey || curKey;
+    const isCurrent = viewKey === curKey;
+    const [vy, vm] = viewKey.split('-').map(Number);
+    const dim = new Date(vy, vm, 0).getDate(); // nombre de jours du mois
+
+    const monthTrades = list.filter(t => monthKeyISO(new Date(t.purchase_time * 1000)) === viewKey);
+
+    const total = monthTrades.length;
+    const wins = monthTrades.filter(t => t.pl > 0).length;
+    const losses = total - wins;
+    const pl = monthTrades.reduce((s, t) => s + t.pl, 0);
+    const roi = total ? (wins / total * 100) : 0;
+    const usedMarkets = new Set(monthTrades.map(t => t.symbol));
+
+    // P&L et nombre de trades de chaque jour du mois
+    const dayArr = Array.from({ length: dim }, () => ({ pl: 0, trades: 0 }));
+    monthTrades.forEach(t => {
+      const a = dayArr[new Date(t.purchase_time * 1000).getDate() - 1];
+      a.pl += t.pl;
+      a.trades++;
+    });
+
+    // Toutes les barres montent depuis la base : la plus grosse variation du mois
+    // (gain OU perte) fait la hauteur maximale, les autres sont proportionnelles.
+    const maxAbs = Math.max(0, ...dayArr.map(a => Math.abs(a.pl)));
+    const scale = ZONE_H / (maxAbs || 1);
+
+    // Page 0 : jours 1 à 16 — Page 1 : jours 17 à la fin du mois
+    const startDay = heroPage === 0 ? 1 : 17;
+    const endDay = heroPage === 0 ? Math.min(16, dim) : dim;
+    const nbCols = endDay - startDay + 1;
+
+    let daysHtml = '';
+    for (let d = startDay; d <= endDay; d++) {
+      const a = dayArr[d - 1];
+      let bar = '';
+      if (a.trades > 0) {
+        const h = Math.max(2, Math.abs(a.pl) * scale);
+        bar = `<div class="mh-bar ${a.pl >= 0 ? 'gain' : 'loss'}" style="top:${(ZONE_H - h).toFixed(1)}px;height:${h.toFixed(1)}px;"></div>`;
+      }
+      const tip = a.trades
+        ? `${d} ${MONTH_ABBR[vm - 1]} : ${(a.pl >= 0 ? '+' : '') + fmt(a.pl)} ${curCode()} (${a.trades} trades)`
+        : `${d} ${MONTH_ABBR[vm - 1]} : aucun trade`;
+      daysHtml += `<div class="mh-day" title="${tip}">${bar}<div class="mh-dl">${d} ${MONTH_ABBR[vm - 1]}</div></div>`;
+    }
+
+    const monthName = new Date(vy, vm - 1, 1).toLocaleDateString('fr-FR', { month: 'long' });
+    const plCls = pl >= 0 ? 'gain' : 'loss';
+
+    const marketsHtml = Object.keys(STEP_MARKETS)
+      .filter(k => usedMarkets.has(k))
+      .map(k => `<span class="mh-mk">${STEP_MARKETS[k].label}</span>`)
+      .join('');
+
+    const tagHtml = isCurrent
+      ? `<div class="mh-tag ${plCls}">EN COURS...</div>`
+      : `<div class="mh-tag ${plCls} clickable" title="Cliquer pour revenir au mois en cours">TERMINÉ !</div>`;
+
+    const navHtml = `<button class="mh-nav" style="grid-column:${nbCols + 1};" title="${heroPage === 0 ? 'Voir la fin du mois' : 'Revenir au début du mois'}">${heroPage === 0 ? '▸' : '◂'}</button>`;
+
+    el.innerHTML = `
+      ${tagHtml}
+      <div class="mh-month">${monthName}</div>
+      <div class="mh-year">${vy}</div>
+      <div class="mh-pl-label">P&amp;L</div>
+      <div class="mh-pl-value ${plCls}">${(pl >= 0 ? '+' : '') + fmt(pl)} ${curCode()}</div>
+      <div class="mh-contracts">Contrats <b>${total}</b></div>
+      <div class="mh-chart" style="grid-template-columns:repeat(${nbCols}, 1fr) 16px;">${daysHtml}${navHtml}</div>
+      <div class="mh-roi">R.O.I (winrate) <b>${roi.toFixed(1)}%</b></div>
+      <div class="mh-gl">${wins} Gains ${losses} Perte</div>
+      <div class="mh-markets">${marketsHtml}</div>
+    `;
+  }
+
+  function renderRankings() {
+    saveUIState();
+    const banner = document.getElementById('partial-load-banner-rankings');
+    if (historyIsPartial) {
+      banner.style.display = 'block';
+      banner.textContent = `⚠ Historique incomplet : le chargement s'est interrompu (${historyPartialReason}). Ce classement peut manquer des mois entiers — retourne au tableau de bord et clique sur "↻ Actualiser".`;
+    } else {
+      banner.style.display = 'none';
+    }
+
+    const filtered = allTransactions.filter(t => activeMarkets.has(t.symbol));
+    renderCurrentMonth(filtered);
+
+    const days = aggregateByKey(
+      filtered,
+      d => dayKeyISO(d),
+      d => d.toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })
+    );
+    const months = aggregateByKey(
+      filtered,
+      d => monthKeyISO(d),
+      d => d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+    );
+
+    const daysUsedThreshold = renderRankingList('ranking-days-list', days, daysMetric);
+    const monthsUsedThreshold = renderRankingList('ranking-months-list', months, monthsMetric);
+
+    document.getElementById('days-subtitle').textContent =
+      daysMetric === 'date' ? 'Vue chronologique — jours les plus récents en premier, aucun classement' :
+      (daysMetric === 'winrate' && daysUsedThreshold) ? `Winrate calculé sur les jours ayant au moins ${MIN_TRADES_FOR_WINRATE} trades` : '';
+    document.getElementById('months-subtitle').textContent =
+      monthsMetric === 'date' ? 'Vue chronologique — mois les plus récents en premier, aucun classement' :
+      (monthsMetric === 'winrate' && monthsUsedThreshold) ? `Winrate calculé sur les mois ayant au moins ${MIN_TRADES_FOR_WINRATE} trades` : '';
+  }
+
+  // --- Initialisation système / retour OAuth ---
+  async function initApp() {
+    logBox.innerHTML = "";
+
+    if (!window.isSecureContext) {
+      log("⚠ Cette page n'est pas servie en HTTPS : la connexion Deriv (PKCE) exige un contexte sécurisé (https:// ou localhost).", "#ff5c5c");
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const code = urlParams.get('code');
+    const state = urlParams.get('state');
+    const oauthError = urlParams.get('error') || urlParams.get('error_description');
+
+    if (oauthError) {
+      log(`Deriv a renvoyé une erreur d'autorisation : ${oauthError}`, "#ff5c5c");
+      window.history.replaceState({}, document.title, REDIRECT_URI);
+    }
+
+    if (code && state) {
+      const savedState = sessionStorage.getItem('oauth_state');
+      if (state !== savedState) {
+        log("Échec : le paramètre state ne correspond pas.", "#ff5c5c");
+        return;
+      }
+
+      log("Code reçu. Échange contre un token d'accès...", "#f2b544");
+      try {
+        const resp = await fetch('https://auth.deriv.com/oauth2/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            grant_type: 'authorization_code',
+            client_id: CLIENT_ID,
+            code: code,
+            code_verifier: sessionStorage.getItem('oauth_verifier'),
+            redirect_uri: REDIRECT_URI
+          })
+        });
+
+        if (!resp.ok) {
+          const txt = await resp.text().catch(() => '');
+          throw new Error(`Échec du serveur d'authentification (HTTP ${resp.status})${txt ? ' : ' + txt : ''}`);
+        }
+
+        const tok = await resp.json();
+        if (tok.access_token) {
+          log("Authentification réussie.", "#20c997");
+          localStorage.setItem('dash_access_token', tok.access_token);
+          localStorage.setItem('dash_is_logged', 'true');
+        }
+      } catch (err) {
+        log(`Erreur lors de l'échange de token : ${err.message}`, "#ff5c5c");
+      }
+      window.history.replaceState({}, document.title, REDIRECT_URI);
+    }
+
+    if (localStorage.getItem('dash_is_logged') === 'true') {
+      accessToken = localStorage.getItem('dash_access_token');
+      authBtn.style.display = 'none';
+      authBtn2.style.display = 'none';
+      logoutBtn.style.display = 'inline-block';
+      fetchDerivAccounts();
+    } else {
+      log("Prêt. Veuillez vous connecter pour charger vos analytics.", "#e9ecef");
+    }
+  }
+
+  loadFxRate();
+  initApp();
+</script>
+</body>
+</html>
